@@ -179,10 +179,48 @@ final class CameraEngine: @unchecked Sendable {
         return try await capture(settings)
     }
 
+    private var canBracket: Bool {
+        guard let device else { return false }
+        return !device.isVirtualDevice && !output.isDepthDataDeliveryEnabled
+            && output.maxBracketedCapturePhotoCount > 0
+    }
+
+    private func setBias(_ bias: Float) async throws {
+        guard let device else { return }
+        try device.lockForConfiguration()
+        let value = min(max(bias, device.minExposureTargetBias), device.maxExposureTargetBias)
+        device.setExposureTargetBias(value, completionHandler: nil)
+        device.unlockForConfiguration()
+        // Give auto exposure a few frames to settle.
+        try await Task.sleep(nanoseconds: 350_000_000)
+    }
+
+    private func single() async throws -> Shot {
+        let settings: AVCapturePhotoSettings
+        if let raw = bayerFormat {
+            settings = AVCapturePhotoSettings(rawPixelFormatType: raw)
+        } else {
+            settings = AVCapturePhotoSettings(format: processedFormat)
+        }
+        settings.photoQualityPrioritization = .speed
+        settings.flashMode = .off
+        return try await capture(settings)[0]
+    }
+
     /// Frames at the given exposure biases (EV).
     func burst(biases: [Float], progress: @escaping (Int) -> Void) async throws -> [Shot] {
         guard let device else { throw Failure("Camera is not ready") }
         var shots: [Shot] = []
+        // Depth and multi-camera devices may reject brackets, which would crash.
+        if !canBracket {
+            for (i, bias) in biases.enumerated() {
+                if i == 0 || bias != biases[i - 1] { try await setBias(bias) }
+                shots.append(try await single())
+                progress(i + 1)
+            }
+            try await setBias(0)
+            return shots
+        }
         var next = 0
         while next < biases.count {
             let chunk = biases[next..<min(next + bracketLimit, biases.count)]
@@ -201,7 +239,7 @@ final class CameraEngine: @unchecked Sendable {
     func nightBurst(frames: Int, steady: Bool, progress: @escaping (Int) -> Void) async throws -> [Shot] {
         guard let device else { throw Failure("Camera is not ready") }
         // Front sensors are driven by exposure bias, which they honour reliably.
-        guard device.position == .back, device.isExposureModeSupported(.custom) else {
+        guard device.position == .back, canBracket, device.isExposureModeSupported(.custom) else {
             return try await burst(biases: Array(repeating: 0.7, count: frames), progress: progress)
         }
         let format = device.activeFormat

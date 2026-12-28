@@ -76,7 +76,8 @@ enum Effects {
         inside.inputImage = disparity
         inside.backgroundImage = mask
         let share = coverage(mask)
-        let focus = share > 0.001 ? coverage(inside.outputImage!.cropped(to: extent)) / share : 1
+        let measured = share > 0.001 ? coverage(inside.outputImage!.cropped(to: extent)) / share : 1
+        let focus = measured.isFinite ? measured : 1
 
         let difference = CIFilter.colorAbsoluteDifference()
         difference.inputImage = disparity
