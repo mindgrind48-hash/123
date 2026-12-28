@@ -49,15 +49,16 @@ enum Aligner {
             let tile = level == 0 ? 32 : 16
             var motion = Motion(tile: tile, cols: (r.width + tile - 1) / tile,
                                 rows: (r.height + tile - 1) / tile)
-            let cols = motion.cols
+            let cols = motion.cols, rows = motion.rows
+            var foundX = motion.dx, foundY = motion.dy
             let previous = coarse
             let radius = previous == nil ? 4 : (level == 0 ? 1 : 2)
             let step = level == 0 ? 2 : 1
             r.v.withUnsafeBufferPointer { rp in
                 f.v.withUnsafeBufferPointer { fp in
-                    motion.dx.withUnsafeMutableBufferPointer { outX in
-                        motion.dy.withUnsafeMutableBufferPointer { outY in
-                            parallelRows(motion.rows) { range in
+                    foundX.withUnsafeMutableBufferPointer { outX in
+                        foundY.withUnsafeMutableBufferPointer { outY in
+                            parallelRows(rows) { range in
                                 for ty in range {
                                     for tx in 0..<cols {
                                         func cost(_ ox: Int, _ oy: Int) -> Float {
@@ -100,6 +101,8 @@ enum Aligner {
                     }
                 }
             }
+            motion.dx = foundX
+            motion.dy = foundY
             coarse = motion
         }
         return coarse!

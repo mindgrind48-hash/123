@@ -15,6 +15,9 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: Take photos
         NSPhotoLibraryAddUsageDescription: Save photos
+        CFBundleDisplayName: GShot
+        CFBundleShortVersionString: "2.0"
+        CFBundleVersion: "2"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mindgrind.igcam

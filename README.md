@@ -1,15 +1,18 @@
-# GShot, stage 1
+# GShot
 
-## Build on Windows
-1. Every push to this repo builds the app on ubuntu-24.04-arm with owngoal-dev/xcodebuild-linux-action-arm64@v1.
-2. Open the repo's Actions tab, wait for "Build IPA", download GShot-ipa and unzip it.
-3. Install GShot.ipa with Sideloadly and your Apple ID.
-4. On iPhone: turn on Settings > Privacy & Security > Developer Mode, and trust your profile under Settings > General > VPN & Device Management.
+Photo-only camera for iOS. Every push builds `GShot.ipa` on `ubuntu-24.04-arm` with
+owngoal-dev/xcodebuild-linux-action-arm64@v1. Download the `GShot-ipa` artifact from the Actions tab
+and install it with Sideloadly. A free Apple ID signature expires after 7 days.
 
-A free Apple ID signature expires after 7 days; sideload again then.
+## Modes
+- **Photo**: HDR (3-frame bracket), HDR+ (3-15 short frames), HDR+ Enhanced (short frames plus 3 long).
+- **Night Sight**: 3-15 frames, adaptive brightening. "Phone is braced" allows a longer shutter.
+- **Portrait**: depth from TrueDepth or LiDAR/dual camera when available, with HDR or Night Sight.
+- **Zero**: one untouched Bayer RAW (DNG).
 
-## In this stage
-Zero process (Bayer RAW DNG) and HDR+ style merge (3-15 frames), back main camera.
+Skin smoothing (3 levels) applies at capture. The in-app gallery adds skin, texture, clarity, grain,
+glow, warmth and exposure editing, and saves a new copy.
 
-## Not yet
-Night Sight, Portrait, skin smoothing, texture editing, moving-object ghost removal.
+## Limits
+- Editing sliders are inside GShot, not inside Apple's Photos app.
+- Fast-moving subjects fall back to the single reference frame, so they look noisier.
