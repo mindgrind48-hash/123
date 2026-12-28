@@ -12,6 +12,7 @@ jobs:
         with:
           command: |
             set -e
+            export LOGNAME=root USER=root
             cd /work/workspace
             curl -fsSL -o /tmp/xg.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.42.0/xcodegen.zip
             unzip -oq /tmp/xg.zip -d /tmp
