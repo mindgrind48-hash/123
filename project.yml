@@ -1,0 +1,22 @@
+name: GShot
+options:
+  bundleIdPrefix: com.personal
+targets:
+  GShot:
+    type: application
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources: [Sources]
+    scheme: {}
+    info:
+      path: Info.plist
+      properties:
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSCameraUsageDescription: Take photos
+        NSPhotoLibraryAddUsageDescription: Save photos
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mindgrind.igcam
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"

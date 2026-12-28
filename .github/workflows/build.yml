@@ -1,0 +1,26 @@
+name: Build IPA
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build unsigned app
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -project GShot.xcodeproj -scheme GShot -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" build
+      - run: |
+          mkdir Payload
+          cp -r build/dd/Build/Products/Release-iphoneos/GShot.app Payload/
+          zip -qr GShot.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GShot-ipa
+          path: GShot.ipa
