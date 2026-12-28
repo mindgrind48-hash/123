@@ -14,6 +14,8 @@ jobs:
             set -e
             export LOGNAME=root USER=root
             cd /work/workspace
+            xcrun --sdk macosx swiftc -O Sources/Core/*.swift Tests/main.swift -o /tmp/coretests
+            /tmp/coretests
             curl -fsSL -o /tmp/xg.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.42.0/xcodegen.zip
             unzip -oq /tmp/xg.zip -d /tmp
             /tmp/xcodegen/bin/xcodegen generate
